@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<title>Baccarat AI Pro</title>
+<style>
+body { font-family: Arial; text-align:center; background:#020617; color:white; }
+button { padding:12px; margin:5px; font-size:16px; border:none; border-radius:8px; }
+.P { background:#3b82f6; }
+.B { background:#ef4444; }
+.T { background:#10b981; }
+.reset { background:#6b7280; }
+
+.grid {
+  display:grid;
+  grid-template-columns: repeat(10, 30px);
+  gap:5px;
+  justify-content:center;
+  margin-top:20px;
+}
+.cell {
+  width:30px; height:30px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  font-size:12px;
+}
+</style>
+</head>
+<body>
+
+<h2>🔥 Baccarat AI PRO</h2>
+
+<div>
+  <button class="P" onclick="add('P')">P</button>
+  <button class="B" onclick="add('B')">B</button>
+  <button class="T" onclick="add('T')">T</button>
+  <button class="reset" onclick="reset()">Reset</button>
+</div>
+
+<h3>AI แนะนำ: <span id="suggest">-</span></h3>
+<h3>เงินเดิมพัน: <span id="bet">10</span></h3>
+<h3>สถิติ: <span id="stats">-</span></h3>
+
+<div class="grid" id="grid"></div>
+
+<script>
+let history = [];
+let baseBet = 10;
+let currentBet = baseBet;
+let lastBet = null;
+
+function add(r){
+  history.push(r);
+  renderGrid();
+  analyze();
+}
+
+function renderGrid(){
+  let grid = document.getElementById("grid");
+  grid.innerHTML = "";
+
+  history.forEach(x=>{
+    let div = document.createElement("div");
+    div.className = "cell";
+    if(x==='P') div.style.background="#3b82f6";
+    if(x==='B') div.style.background="#ef4444";
+    if(x==='T') div.style.background="#10b981";
+    div.innerText = x;
+    grid.appendChild(div);
+  });
+}
+
+function analyze(){
+  if(history.length < 3){
+    document.getElementById("suggest").innerText = "รอดู";
+    return;
+  }
+
+  let last = history[history.length-1];
+  let prev = history[history.length-2];
+
+  let pCount = history.filter(x=>x==='P').length;
+  let bCount = history.filter(x=>x==='B').length;
+  let tCount = history.filter(x=>x==='T').length;
+
+  // ตรวจจับไพ่ยาว
+  let streak = 1;
+  for(let i=history.length-1;i>0;i--){
+    if(history[i] === history[i-1]) streak++;
+    else break;
+  }
+
+  // ตรวจจับปิงปอง
+  let pingpong = false;
+  if(history.length >= 4){
+    let a = history.slice(-4);
+    pingpong = (a[0]!==a[1] && a[0]===a[2] && a[1]===a[3]);
+  }
+
+  let pick;
+
+  if(streak >= 3){
+    pick = last; // ตามน้ำ
+  }
+  else if(pingpong){
+    pick = last === 'P' ? 'B' : 'P'; // สลับ
+  }
+  else{
+    pick = pCount > bCount ? 'B' : 'P'; // กันเสี่ยง
+  }
+
+  // ระบบเงิน (ทบเฉพาะตอนแพ้จริง)
+  if(lastBet && lastBet !== last){
+    currentBet *= 2;
+  } else {
+    currentBet = baseBet;
+  }
+
+  lastBet = pick;
+
+  document.getElementById("suggest").innerText = pick === 'P' ? "แทง Player" : "แทง Banker";
+  document.getElementById("bet").innerText = currentBet;
+  document.getElementById("stats").innerText = `P:${pCount} B:${bCount} T:${tCount} | Streak:${streak}`;
+}
+
+function reset(){
+  history=[];
+  currentBet=baseBet;
+  lastBet=null;
+  document.getElementById("grid").innerHTML="";
+  document.getElementById("suggest").innerText="-";
+  document.getElementById("bet").innerText=baseBet;
+  document.getElementById("stats").innerText="-";
+}
+</script>
+
+</body>
+</html>
